@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExSol Placeholder - Dynamic Placeholder Images</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen py-8">
+    <div class="max-w-4xl mx-auto px-4">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800">🖼️ Placeholder Images</h1>
+            <p class="text-gray-600 mt-2">Dynamic placeholder images for developers</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Generator -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h2 class="font-semibold text-gray-700 mb-4">Generate Placeholder</h2>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Width</label>
+                            <input type="number" id="width" value="600" min="1" max="2000"
+                                class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Height</label>
+                            <input type="number" id="height" value="400" min="1" max="2000"
+                                class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Background</label>
+                            <input type="color" id="bgColor" value="#cccccc"
+                                class="w-full h-10 rounded cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
+                            <input type="color" id="textColor" value="#666666"
+                                class="w-full h-10 rounded cursor-pointer">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Custom Text (optional)</label>
+                        <input type="text" id="text" placeholder="Leave empty for dimensions"
+                            class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-gray-500">
+                    </div>
+                    
+                    <button onclick="updatePreview()" 
+                        class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-xl transition">
+                        Generate
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preview & URL -->
+            <div class="space-y-4">
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h2 class="font-semibold text-gray-700 mb-4">Preview</h2>
+                    <img id="preview" src="" alt="Placeholder preview" class="w-full rounded-lg shadow">
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h2 class="font-semibold text-gray-700 mb-2">Your URL</h2>
+                    <div class="flex gap-2">
+                        <input type="text" id="urlOutput" readonly
+                            class="flex-1 px-4 py-2 bg-gray-50 border rounded-lg text-sm font-mono">
+                        <button onclick="copyUrl()" 
+                            class="px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition">
+                            📋
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h3 class="text-sm font-medium text-gray-700 mb-2">HTML</h3>
+                        <code id="htmlOutput" class="block text-xs bg-gray-50 p-3 rounded-lg overflow-x-auto"></code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Docs -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mt-8">
+            <h2 class="font-semibold text-gray-700 mb-4">📚 API Usage</h2>
+            
+            <div class="space-y-4 text-sm">
+                <div>
+                    <h3 class="font-medium text-gray-800">Basic Usage</h3>
+                    <code class="block bg-gray-50 p-3 rounded-lg mt-2 text-purple-600">
+                        https://placeholder.exsol.io/600x400
+                    </code>
+                </div>
+                
+                <div>
+                    <h3 class="font-medium text-gray-800">Custom Colors</h3>
+                    <code class="block bg-gray-50 p-3 rounded-lg mt-2 text-purple-600">
+                        https://placeholder.exsol.io/600x400/ff5733/ffffff
+                    </code>
+                    <p class="text-gray-500 mt-1">Format: /width×height/bgColor/textColor</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-medium text-gray-800">Custom Text</h3>
+                    <code class="block bg-gray-50 p-3 rounded-lg mt-2 text-purple-600">
+                        https://placeholder.exsol.io/600x400?text=Hello+World
+                    </code>
+                </div>
+                
+                <div>
+                    <h3 class="font-medium text-gray-800">Formats</h3>
+                    <code class="block bg-gray-50 p-3 rounded-lg mt-2 text-purple-600">
+                        /600x400.png  /600x400.jpg  /600x400.webp
+                    </code>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center text-gray-500 mt-6 text-sm">
+            Free: Unlimited images • Pro: Custom branding + higher limits for $9/month
+        </p>
+    </div>
+
+    <script>
+        const BASE_URL = window.location.origin;
+        
+        function getUrl() {
+            const width = document.getElementById('width').value;
+            const height = document.getElementById('height').value;
+            const bgColor = document.getElementById('bgColor').value.replace('#', '');
+            const textColor = document.getElementById('textColor').value.replace('#', '');
+            const text = document.getElementById('text').value;
+            
+            let url = `${BASE_URL}/${width}x${height}/${bgColor}/${textColor}`;
+            if (text) url += `?text=${encodeURIComponent(text)}`;
+            return url;
+        }
+        
+        function updatePreview() {
+            const url = getUrl();
+            document.getElementById('preview').src = url;
+            document.getElementById('urlOutput').value = url;
+            document.getElementById('htmlOutput').textContent = `<img src="${url}" alt="Placeholder">`;
+        }
+        
+        function copyUrl() {
+            navigator.clipboard.writeText(document.getElementById('urlOutput').value);
+        }
+        
+        // Initial preview
+        updatePreview();
+        
+        // Auto-update on changes
+        ['width', 'height', 'bgColor', 'textColor', 'text'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updatePreview);
+        });
+    </script>
+</body>
+</html>
